@@ -91,9 +91,8 @@ class CurrenciesTest extends FeatureTestCase
                 'message' => $message,
             ]);
 
-        // Reload currencies and assert only currencyB is default
-        $this->assertDatabaseHas('currencies', ['id' => $currencyB->id, 'default' => 1]);
-        $this->assertDatabaseHas('currencies', ['id' => $currencyA->id, 'default' => 0]);
+        // Assert default currency setting was updated to currencyB.code
+        $this->assertEquals($currencyB->code, setting('default.currency'));
     }
 
     public function testItShouldDeleteCurrency()
