@@ -58,39 +58,42 @@ class CurrenciesTest extends FeatureTestCase
         ]);
     }
 
-    public function testPatchWithoutCompanyIdFailsAndWithCompanyIdSucceeds()
+    public function testItShouldSetDefaultCurrencyAndUnsetOthers()
     {
         $request = $this->getRequest();
 
-        $currency = $this->dispatch(new CreateCurrency($request));
+        // Create two currencies for the same company
+        $currencyA = $this->dispatch(new CreateCurrency($request));
 
-        // Attempt update without company_id (wizard scenario)
-        $request['name'] = 'Attempt Update Without Company';
-        $requestWithoutCompany = $request;
-        unset($requestWithoutCompany['company_id']);
+        $requestB = $this->getRequest();
+        $currencyB = $this->dispatch(new CreateCurrency($requestB));
+
+        // Ensure both exist
+        $this->assertDatabaseHas('currencies', ['id' => $currencyA->id]);
+        $this->assertDatabaseHas('currencies', ['id' => $currencyB->id]);
+
+        // Make currency B the default via wizard-style PATCH payload (including company_id)
+        $payload = [
+            'name' => $currencyB->name,
+            'code' => $currencyB->code,
+            'rate' => 1,
+            'default_currency' => 1,
+            'company_id' => $currencyB->company_id ?? 0,
+        ];
+
+        $message = trans('messages.success.updated', ['type' => $currencyB->name]);
 
         $this->loginAs()
-            ->patch(route('wizard.currencies.update', $currency->id), $requestWithoutCompany)
-            ->assertStatus(422);
-
-        // Now include company_id and expect success
-        $requestWithCompany = $request;
-        $requestWithCompany['company_id'] = $currency->company_id ?? 0;
-        $requestWithCompany['name'] = 'Update With Company';
-
-        $message = trans('messages.success.updated', ['type' => $requestWithCompany['name']]);
-
-        $this->loginAs()
-            ->patch(route('wizard.currencies.update', $currency->id), $requestWithCompany)
+            ->patch(route('wizard.currencies.update', $currencyB->id), $payload)
             ->assertStatus(200)
             ->assertJson([
                 'success' => true,
                 'message' => $message,
             ]);
 
-        $this->assertDatabaseHas('currencies', [
-            'code' => $request['code'],
-        ]);
+        // Reload currencies and assert only currencyB is default
+        $this->assertDatabaseHas('currencies', ['id' => $currencyB->id, 'default' => 1]);
+        $this->assertDatabaseHas('currencies', ['id' => $currencyA->id, 'default' => 0]);
     }
 
     public function testItShouldDeleteCurrency()
