@@ -1,0 +1,71 @@
+name: akaunting
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: akaunting-app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      - LOCALE=${LOCALE:-en-US}
+      - DB_HOST=db
+      - DB_NAME=${DB_NAME:-akaunting}
+      - DB_USERNAME=${DB_USERNAME:-akaunting}
+      - DB_PASSWORD_FILE=/run/secrets/db_password
+      - DB_PREFIX=${DB_PREFIX:-}
+      - APP_KEY_FILE=/run/secrets/app_key
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@example.com}
+      - ADMIN_PASSWORD_FILE=/run/secrets/admin_password
+      - COMPANY_NAME=${COMPANY_NAME:-My Company}
+      - COMPANY_EMAIL=${COMPANY_EMAIL:-company@example.com}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      # AKAUNTING_SETUP is auto-detected by entrypoint based on APP_INSTALLED in .env
+    volumes:
+      - akaunting-data:/var/www/html/storage
+      - akaunting-modules:/var/www/html/modules
+    secrets:
+      - db_password
+      - app_key
+      - admin_password
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+  db:
+    image: mariadb:11.4
+    container_name: akaunting-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=${DB_NAME:-akaunting}
+      - MYSQL_USER=${DB_USERNAME:-akaunting}
+      - MYSQL_PASSWORD_FILE=/run/secrets/db_password
+      - MYSQL_ROOT_PASSWORD_FILE=/run/secrets/db_root_password
+    volumes:
+      - akaunting-db-data:/var/lib/mysql
+    secrets:
+      - db_password
+      - db_root_password
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  akaunting-data:
+  akaunting-modules:
+  akaunting-db-data:
+
+secrets:
+  db_password:
+    environment: DB_PASSWORD
+  db_root_password:
+    environment: DB_ROOT_PASSWORD
+  app_key:
+    environment: APP_KEY
+  admin_password:
+    environment: ADMIN_PASSWORD

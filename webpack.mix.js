@@ -25,6 +25,18 @@ mix
         stats: {
             children: true
         },
+        // Speed up development builds
+        cache: {
+            type: 'filesystem',
+            buildDependencies: {
+                config: [__filename],
+            },
+        },
+        optimization: mix.inProduction() ? {} : {
+            removeAvailableModules: false,
+            removeEmptyChunks: false,
+            splitChunks: false,
+        },
     })
     .options({
         terser: {

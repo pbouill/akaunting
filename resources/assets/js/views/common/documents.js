@@ -623,6 +623,7 @@ const app = new Vue({
                 tax_ids: item.tax_ids,
                 discount: 0,
                 total: total,
+                category_id: item.category_id || '',
             });
 
             this.items.push({
@@ -637,6 +638,8 @@ const app = new Vue({
                 discount: 0,
                 discount_amount: 0,
                 total: total,
+                category_id: item.category_id || '',
+                show_category: !!item.category_id,
                 // @todo
                 // invoice_item_checkbox_sample: [],
             });
@@ -956,6 +959,8 @@ const app = new Vue({
                     discount: item.discount_rate,
                     discount_type: item.discount_type,
                     total: (item.total).toFixed(this.currency.precision ?? 2),
+                    category_id: item.category_id || '',
+                    show_category: !!item.category_id,
                     // @todo
                     // invoice_item_checkbox_sample: [],
                 });

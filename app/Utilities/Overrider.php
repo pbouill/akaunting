@@ -39,8 +39,20 @@ class Overrider
         // Email
         $email_protocol = setting('email.protocol', 'mail');
         config(['mail.default' => $email_protocol]);
-        config(['mail.from.name' => setting('company.name')]);
-        config(['mail.from.address' => setting('company.email')]);
+
+        // From name: email setting > company name
+        $from_name = setting('email.from_name') ?: setting('company.name');
+        config(['mail.from.name' => $from_name]);
+
+        // From address: email setting > company email (with domain normalization)
+        $from_email = setting('email.from_email') ?: setting('company.email');
+        config(['mail.from.address' => static::normalizeEmailDomain($from_email, 'noreply.seawall.io')]);
+
+        // Reply-to: email setting > from_email > company email
+        $reply_to_name = setting('email.reply_to_name') ?: $from_name;
+        $reply_to_email = setting('email.reply_to_email') ?: $from_email ?: setting('company.email');
+        config(['mail.reply_to.name' => $reply_to_name]);
+        config(['mail.reply_to.address' => $reply_to_email]);
 
         if ($email_protocol == 'sendmail') {
             config(['mail.mailers.sendmail.path' => setting('email.sendmail_path')]);
@@ -95,5 +107,34 @@ class Overrider
 
         // Set currencies with new settings
         \Akaunting\Money\Currency::setCurrencies(config('money.currencies'));
+    }
+
+    /**
+     * Normalize email address to use a specific domain.
+     * Extracts the local part (before @) and appends the specified domain.
+     *
+     * @param string|null $email The original email address
+     * @param string $domain The domain to use (e.g., 'noreply.seawall.io')
+     * @return string The normalized email address
+     */
+    protected static function normalizeEmailDomain($email, $domain)
+    {
+        if (empty($email)) {
+            return "noreply@{$domain}";
+        }
+
+        // Extract local part (before @)
+        $parts = explode('@', $email, 2);
+        $local_part = $parts[0] ?? 'noreply';
+
+        // Sanitize local part (remove any invalid characters)
+        $local_part = preg_replace('/[^a-zA-Z0-9._+-]/', '', $local_part);
+        
+        // If local part is empty after sanitization, use default
+        if (empty($local_part)) {
+            $local_part = 'noreply';
+        }
+
+        return "{$local_part}@{$domain}";
     }
 }

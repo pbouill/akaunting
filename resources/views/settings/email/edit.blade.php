@@ -26,6 +26,22 @@
                     </x-slot>
                 </x-form.section>
 
+                <x-form.section>
+                    <x-slot name="head">
+                        <x-form.section.head title="{{ trans('general.sender') }}" description="{{ trans('settings.email.form_description.sender') }}" />
+                    </x-slot>
+
+                    <x-slot name="body">
+                        <x-form.group.text name="from_name" label="{{ trans('settings.email.from_name') }}" value="{{ setting('email.from_name') }}" not-required placeholder="{{ setting('company.name') }}" />
+
+                        <x-form.group.text name="from_email" label="{{ trans('settings.email.from_email') }}" value="{{ setting('email.from_email') }}" not-required placeholder="{{ setting('company.email') }}" />
+
+                        <x-form.group.text name="reply_to_name" label="{{ trans('settings.email.reply_to_name') }}" value="{{ setting('email.reply_to_name') }}" not-required placeholder="{{ setting('email.from_name') ?: setting('company.name') }}" />
+
+                        <x-form.group.text name="reply_to_email" label="{{ trans('settings.email.reply_to_email') }}" value="{{ setting('email.reply_to_email') }}" not-required placeholder="{{ setting('email.from_email') ?: setting('company.email') }}" />
+                    </x-slot>
+                </x-form.section>
+
                 @can('update-settings-email')
                 <x-form.section>
                     <x-slot name="foot">

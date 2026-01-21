@@ -107,20 +107,42 @@ export default {
         },
 
         onSubmitEvent(form_method, form_url, plus_data, form_list, form_id) {
-            const formData = new FormData(this.$refs["form"]);
-            const data = {};
+            // Prevent duplicate submissions
+            if (this.button_loading) {
+                return;
+            }
+
             this.button_loading = true;
 
-            for (let [key, val] of formData.entries()) {
-                Object.assign(data, {
-                    [key]: val,
-                });
-            }
-            
-            if (plus_data == 'type') {
-                Object.assign(data, {
-                    ['type']: 'normal',
-                });
+            const formData = new FormData(this.$refs["form"]);
+            let data = {};
+
+            // If plus_data is a non-empty object, prefer it as the base payload
+            if (plus_data && typeof plus_data === 'object' && Object.keys(plus_data).length > 0) {
+                // Base payload comes from plus_data
+                data = Object.assign({}, plus_data);
+
+                // Merge form fields only when they are missing or empty in plus_data
+                for (let [key, val] of formData.entries()) {
+                    if (data[key] === undefined || data[key] === '') {
+                        data[key] = val;
+                    }
+                }
+            } else {
+                // Default behavior: build payload from form fields
+                for (let [key, val] of formData.entries()) {
+                    Object.assign(data, {
+                        [key]: val,
+                    });
+                }
+
+                if (plus_data && typeof plus_data === 'object') {
+                    Object.assign(data, plus_data);
+                } else if (plus_data == 'type') {
+                    Object.assign(data, {
+                        ['type']: 'normal',
+                    });
+                }
             }
 
             // Ensure company context is included when available (wizard sets `wizard_company` in blade)
@@ -128,17 +150,57 @@ export default {
                 data.company_id = window.wizard_company.id;
             }
 
+            // Normalize default_currency values coming from FormData (could be 'true', '1', true, etc.)
+            data.default_currency = (data.default_currency === '1' || data.default_currency === 1 || data.default_currency === 'true' || data.default_currency === true) ? 1 : 0;
+
+            // Ensure rate is forced to 1 for default currency
             if (data.default_currency == 1) {
+                data.rate = 1;
+            }
+
+            // If rate is empty for any reason and default_currency is set, enforce rate=1
+            if ((data.default_currency == 1) && (!data.rate || Number(data.rate) <= 0)) {
                 data.rate = 1;
             }
 
             data.enabled = 1;
 
-            window.axios({
-                    method: form_method,
-                    url: form_url,
-                    data: data,
-                })
+            // Client-side validation for PATCH: ensure there is at least one editable field
+            if (form_method == 'PATCH') {
+                const editableFields = ['name', 'code', 'rate', 'default_currency', 'enabled'];
+                const hasEditable = editableFields.some(f => (data[f] !== undefined && data[f] !== null && data[f] !== ''));
+
+                if (!hasEditable) {
+                    this.button_loading = false;
+                    this.$notify({
+                        verticalAlign: 'bottom',
+                        horizontalAlign: 'left',
+                        message: 'No update fields provided.',
+                        timeout: 5000,
+                        icon: "error_outline",
+                        type: 'error',
+                    });
+
+                    return;
+                }
+            }
+
+            // Explicitly send JSON to avoid multipart parsing issues for PATCH
+            const axiosConfig = {
+                method: form_method,
+                url: form_url,
+                data: data,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            // Debug: inspect payload in browser when reproducing validation failures
+            if (typeof console !== 'undefined' && console.debug) {
+                console.debug('Wizard submit payload', axiosConfig);
+            }
+
+            window.axios(axiosConfig)
                 .then(response => {
                     if (form_list.length != undefined) {
                         if (form_method == 'POST') {
@@ -209,7 +271,29 @@ export default {
         },
 
         onFailError(error) {
-            this.error_field = error.response.data.errors;
+            // Guard against network errors or unexpected error shapes
+            if (error && error.response && error.response.data && error.response.data.errors) {
+                this.error_field = error.response.data.errors;
+            } else if (error && error.response && error.response.data && error.response.data.message) {
+                this.$notify({
+                    verticalAlign: 'bottom',
+                    horizontalAlign: 'left',
+                    message: error.response.data.message,
+                    timeout: 5000,
+                    icon: "error_outline",
+                    type: 'error',
+                });
+            } else {
+                this.$notify({
+                    verticalAlign: 'bottom',
+                    horizontalAlign: 'left',
+                    message: 'An unexpected error occurred. Check server logs.',
+                    timeout: 5000,
+                    icon: "error_outline",
+                    type: 'error',
+                });
+            }
+
             this.button_loading = false;
         }
     }

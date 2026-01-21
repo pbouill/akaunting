@@ -209,6 +209,41 @@
                                             </x-button.hover>
                                         </x-button>
                                     </div>
+
+                                    <div class="text-right border-0 p-0 pr-4" v-if="!row.show_category">
+                                        <x-button type="button" class="text-xs text-purple" @click="row.show_category = true" override="class">
+                                            <x-button.hover color="to-purple">
+                                                {{ trans('general.title.add', ['type' => trans_choice('general.categories', 1)]) }}
+                                            </x-button.hover>
+                                        </x-button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="row.show_category" class="flex items-center justify-between pb-3 ml-2">
+                                @stack('item_category_input_start')
+
+                                <div class="w-64">
+                                    <select
+                                        :name="'items.' + index + '.category_id'"
+                                        v-model="row.category_id"
+                                        class="w-full text-sm px-3 py-2.5 rounded-lg border border-light-gray text-black bg-white focus:outline-none focus:ring-transparent focus:border-purple"
+                                    >
+                                        <option value="">{{ trans('general.form.select.field', ['field' => trans_choice('general.categories', 1)]) }}</option>
+                                        @foreach(\App\Models\Setting\Category::where('type', $typeCategory ?? 'expense')->enabled()->pluck('name', 'id') as $categoryId => $categoryName)
+                                            <option value="{{ $categoryId }}">{{ $categoryName }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                @stack('item_category_input_end')
+
+                                <div class="flex items-center">
+                                    <div class="ltr:pl-2 rtl:pr-2 group">
+                                        <button type="button" @click="row.show_category = false; row.category_id = ''" class="w-6 h-7 flex items-center rounded-lg p-0 group-hover:bg-gray-100">
+                                            <span class="w-full material-icons-outlined text-lg text-gray-300 group-hover:text-gray-500">delete</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 

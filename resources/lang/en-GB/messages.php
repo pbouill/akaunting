@@ -18,6 +18,8 @@ return [
         'connected'         => ':type connected!',
         'invited'           => ':type invited!',
         'ended'             => ':type ended!',
+        'reactivated'       => ':type reactivated!',
+        'converted'         => ':type converted!',
 
         'clear_all'         => 'Great! You\'ve cleared all of your :type.',
     ],

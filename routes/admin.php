@@ -84,6 +84,7 @@ Route::group(['prefix' => 'sales'], function () {
 
     Route::get('recurring-invoices/{recurring_invoice}/duplicate', 'Sales\RecurringInvoices@duplicate')->name('recurring-invoices.duplicate');
     Route::get('recurring-invoices/{recurring_invoice}/end', 'Sales\RecurringInvoices@end')->name('recurring-invoices.end');
+    Route::get('recurring-invoices/{recurring_invoice}/reactivate', 'Sales\RecurringInvoices@reactivate')->name('recurring-invoices.reactivate');
     Route::post('recurring-invoices/import', 'Sales\RecurringInvoices@import')->middleware('import')->name('recurring-invoices.import');
     Route::get('recurring-invoices/export', 'Sales\RecurringInvoices@export')->name('recurring-invoices.export');
     Route::resource('recurring-invoices', 'Sales\RecurringInvoices', ['middleware' => ['date.format', 'money', 'dropzone']]);
@@ -104,13 +105,17 @@ Route::group(['prefix' => 'purchases'], function () {
     Route::get('bills/{bill}/restore', 'Purchases\Bills@restoreBill')->name('bills.restore');
     Route::get('bills/{bill}/print', 'Purchases\Bills@printBill')->name('bills.print');
     Route::get('bills/{bill}/pdf', 'Purchases\Bills@pdfBill')->name('bills.pdf');
+    Route::get('bills/{bill}/pdf-with-attachments', 'Purchases\Bills@pdfBillWithAttachments')->name('bills.pdf-with-attachments');
     Route::get('bills/{bill}/duplicate', 'Purchases\Bills@duplicate')->name('bills.duplicate');
     Route::post('bills/import', 'Purchases\Bills@import')->middleware('import')->name('bills.import');
     Route::get('bills/export', 'Purchases\Bills@export')->name('bills.export');
     Route::resource('bills', 'Purchases\Bills', ['middleware' => ['date.format', 'money', 'dropzone']]);
+    Route::get('bills/{bill}/convert-to-recurring', 'Purchases\Bills@convertToRecurring')->name('bills.convert-to-recurring');
+    Route::post('bills/{bill}/store-recurring', 'Purchases\Bills@storeRecurring')->middleware(['date.format', 'money'])->name('bills.store-recurring');
 
     Route::get('recurring-bills/{recurring_bill}/duplicate', 'Purchases\RecurringBills@duplicate')->name('recurring-bills.duplicate');
     Route::get('recurring-bills/{recurring_bill}/end', 'Purchases\RecurringBills@end')->name('recurring-bills.end');
+    Route::get('recurring-bills/{recurring_bill}/reactivate', 'Purchases\RecurringBills@reactivate')->name('recurring-bills.reactivate');
     Route::post('recurring-bills/import', 'Purchases\RecurringBills@import')->middleware('import')->name('recurring-bills.import');
     Route::get('recurring-bills/export', 'Purchases\RecurringBills@export')->name('recurring-bills.export');
     Route::resource('recurring-bills', 'Purchases\RecurringBills', ['middleware' => ['date.format', 'money', 'dropzone']]);
@@ -201,6 +206,16 @@ Route::group(['prefix' => 'settings'], function () {
         Route::get('email-templates/get', 'Settings\EmailTemplates@get')->name('email-templates.get');
         Route::get('schedule', 'Settings\Schedule@edit')->name('schedule.edit');
         Route::patch('schedule', 'Settings\Schedule@update')->name('schedule.update');
+        Route::get('scheduled-tasks', 'Settings\Schedule@index')->name('scheduled-tasks.index');
+        Route::get('logs', 'Settings\Logs@index')->name('logs.index');
+        Route::get('logs/download', 'Settings\Logs@download')->name('logs.download');
+        Route::get('logs/clear', 'Settings\Logs@clear')->name('logs.clear');
+        Route::get('backup', 'Settings\Backup@index')->name('backup.index');
+        Route::post('backup', 'Settings\Backup@create')->name('backup.create');
+        Route::post('backup/settings', 'Settings\Backup@settings')->name('backup.settings');
+        Route::get('backup/{filename}/download', 'Settings\Backup@download')->name('backup.download');
+        Route::post('backup/{filename}/upload-cloud', 'Settings\Backup@uploadToCloud')->name('backup.upload-cloud');
+        Route::delete('backup/{filename}', 'Settings\Backup@destroy')->name('backup.destroy');
     });
 });
 

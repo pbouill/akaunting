@@ -40,6 +40,7 @@ return [
     'create_bill'           => 'Create Bill',
     'receive_bill'          => 'Receive Bill',
     'make_payment'          => 'Make Payment',
+    'convert_to_recurring'  => 'Convert to Recurring',
 
     'form_description' => [
         'billing'           => 'Billing details appear in your bill. Bill Date is used in the dashboard and reports. Select the date you expect to pay as the Due Date.',

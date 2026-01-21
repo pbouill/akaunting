@@ -9,6 +9,9 @@ return [
     'transaction'               => 'A payment for :amount was made using :account.',
     'billing'                   => 'Billing',
     'advanced'                  => 'Advanced',
+    'convert_to_recurring'      => 'Convert to Recurring',
+    'convert_to_recurring_description' => 'Create a recurring template from this document. The original document will be preserved.',
+    'convert_to_recurring_note' => 'The original document will remain unchanged. A new recurring template will be created based on this document.',
 
     'item_price_hidden'         => 'This column is hidden on your :type.',
 
@@ -100,4 +103,9 @@ return [
     ],
 
     'empty_attachments'         => 'There are no files attached to this :type.',
+
+    'attachments_summary'       => 'Additional Attachments',
+    'attachments_not_included'  => 'The following files could not be included in this PDF:',
+    'attachments_summary_note'  => 'These attachments are available separately in the original document. They were not converted because they are in an unsupported format.',
+    'download_pdf_with_attachments' => 'Download PDF with Attachments',
 ];

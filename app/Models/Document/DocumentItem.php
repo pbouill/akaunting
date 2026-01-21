@@ -37,6 +37,7 @@ class DocumentItem extends Model
         'tax',
         'discount_rate',
         'discount_type',
+        'category_id',
         'created_from',
         'created_by',
     ];
@@ -89,6 +90,11 @@ class DocumentItem extends Model
     public function taxes()
     {
         return $this->hasMany('App\Models\Document\DocumentItemTax', 'document_item_id', 'id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo('App\Models\Setting\Category')->withDefault(['name' => trans('general.na')]);
     }
 
     public function scopeType(Builder $query, string $type)

@@ -138,6 +138,7 @@
     import { Select, Option } from "element-ui";
     import AkauntingDropzoneFileUpload from "./../../components/AkauntingDropzoneFileUpload";
     import AkauntingDate from "./../../components/AkauntingDate";
+    import MixinsGlobal from "./../../mixins/global";
     import WizardAction from "./../../mixins/wizardAction";
     import WizardSteps from "./Steps.vue";
 
@@ -145,6 +146,7 @@
         name: "Company",
 
         mixins: [
+            MixinsGlobal,
             WizardAction
         ],
 
@@ -371,7 +373,6 @@
                     headers: {
                         "X-CSRF-TOKEN": window.Laravel.csrfToken,
                         "X-Requested-With": "XMLHttpRequest",
-                        "Content-Type": "multipart/form-data",
                     },
                 })
                 .then((response) => {

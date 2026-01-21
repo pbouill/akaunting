@@ -168,6 +168,7 @@ return [
                 'document'              => 'invoices.index',
                 'recurring'             => 'recurring-invoices.index',
                 'end'                   => 'recurring-invoices.end',
+                'reactivate'            => 'recurring-invoices.reactivate',
                 //'create'              => 'invoices.create', // if you change route, you can write full path
             ],
             'permission' => [
@@ -215,6 +216,7 @@ return [
                 'parameter'             => 'bill',
                 'document'              => 'bills.index',
                 'recurring'             => 'recurring-bills.index',
+                'convert_to_recurring'  => 'bills.convert-to-recurring',
                 //'create'              => 'bilss.create',
                 'params' => [
                     'unpaid'            => ['search' => 'status:received,partial'],
@@ -272,6 +274,7 @@ return [
                 'document'              => 'bills.index',
                 'recurring'             => 'recurring-bills.index',
                 'end'                   => 'recurring-bills.end',
+                'reactivate'            => 'recurring-bills.reactivate',
                 //'create'              => 'bilss.create',
             ],
             'permission' => [

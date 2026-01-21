@@ -34,6 +34,33 @@ class Kernel extends ConsoleKernel
         $schedule->command('recurring:check')->dailyAt($schedule_time)->runInBackground();
         $schedule->command('storage-temp:clear')->dailyAt('17:00');
         $schedule->command('model:prune')->dailyAt('17:00');
+
+        // Scheduled backups - runs daily at 2:00 AM with 30-day retention
+        $backupSchedule = setting('backup.schedule', 'daily');
+        $backupTime = setting('backup.time', '02:00');
+        $backupRetention = setting('backup.retention', 30);
+
+        if ($backupSchedule !== 'disabled') {
+            $backupCommand = $schedule->command("backup:create --retention={$backupRetention}");
+
+            switch ($backupSchedule) {
+                case 'hourly':
+                    $backupCommand->hourly();
+                    break;
+                case 'weekly':
+                    $backupCommand->weeklyOn(0, $backupTime);
+                    break;
+                case 'monthly':
+                    $backupCommand->monthlyOn(1, $backupTime);
+                    break;
+                case 'daily':
+                default:
+                    $backupCommand->dailyAt($backupTime);
+                    break;
+            }
+
+            $backupCommand->runInBackground();
+        }
     }
 
     /**

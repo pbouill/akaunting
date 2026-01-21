@@ -1,0 +1,81 @@
+# Development Compose Override
+#
+# Extends ../docker-compose.yml with development settings.
+# Used via: dockerComposeFile: ["../docker-compose.yml", "dev.compose.yml"]
+#
+# Secrets: Docker Compose auto-loads .env from the working directory.
+# When running from .devcontainer/, it loads .devcontainer/.env automatically.
+# When running from project root, use: --env-file .devcontainer/.env
+#
+# Architecture:
+# - dev: VS Code connects here (Node.js + PHP CLI + Composer)
+# - app: PHP/Apache web server (bind-mounted source, inherited from base)
+# - db: MariaDB (inherited from base, exposed on port 3306)
+#
+# Both dev and app containers bind-mount the same source code.
+# Changes are instantly visible - no sync or rebuild needed.
+
+services:
+  # Development container - VS Code connects here
+  dev:
+    container_name: akaunting-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    volumes:
+      - .:/workspace:cached
+      - node_modules:/workspace/node_modules
+    working_dir: /workspace
+    environment:
+      # Dev-specific overrides
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+      # Database connection (uses same defaults as base compose)
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-akaunting}
+      DB_USERNAME: ${DB_USERNAME:-akaunting}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PREFIX: ${DB_PREFIX:-}
+      APP_KEY: ${APP_KEY}
+    entrypoint: ["/workspace/files/dev-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/workspace/.devcontainer/healthcheck.sh"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    tty: true
+    stdin_open: true
+    depends_on:
+      - db
+
+  # Override app service for development
+  app:
+    container_name: akaunting-dev-app
+    build:
+      target: runtime-base
+    volumes:
+      - .:/var/www/html:cached
+      - node_modules:/var/www/html/node_modules
+      # Override the akaunting-modules volume from base compose with explicit bind mount
+      # This ensures local modules are visible in dev (base uses named volume for production)
+      - ./modules:/var/www/html/modules:cached
+    environment:
+      # Dev-specific overrides only - inherits DB_*, ADMIN_*, LOCALE, etc. from base
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+      DB_PREFIX: ${DB_PREFIX:-}
+
+  # Override db service for development
+  db:
+    container_name: akaunting-dev-db
+    ports:
+      - "3306:3306"
+
+volumes:
+  node_modules:

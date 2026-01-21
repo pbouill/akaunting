@@ -143,8 +143,7 @@ export default {
             data: form_data,
             headers: {
                 'X-CSRF-TOKEN': window.Laravel.csrfToken,
-                'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'multipart/form-data'
+                'X-Requested-With': 'XMLHttpRequest'
             }
         })
         .then(response => {

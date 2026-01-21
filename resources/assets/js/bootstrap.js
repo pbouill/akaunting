@@ -17,7 +17,8 @@ window.axios = require('axios');
 
 window.axios.defaults.headers.common['X-CSRF-TOKEN'] = window.Laravel.csrfToken;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-window.axios.defaults.headers.common['Content-Type'] = 'multipart/form-data';
+// Default to JSON for data-only requests. File uploads should use FormData and omit the Content-Type header so the browser sets the boundary.
+window.axios.defaults.headers.common['Content-Type'] = 'application/json';
 
 
 // #start NProgress integration

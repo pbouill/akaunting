@@ -6,6 +6,7 @@ use App\Abstracts\Http\FormRequest;
 
 class Currency extends FormRequest
 {
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -20,8 +21,8 @@ class Currency extends FormRequest
             $id = null;
         }
 
-        // Get company id
-        $company_id = (int) $this->request->get('company_id');
+        // Get company id (wizard may not include it; default to 0)
+        $company_id = (int) $this->request->get('company_id', 0);
 
         return [
             'name' => 'required|string',
@@ -33,5 +34,30 @@ class Currency extends FormRequest
             'symbol_first' => 'nullable|boolean',
             'thousands_separator' => 'nullable|different:decimal_mark|regex:/^[A-Za-z.,_\s-]+$/',
         ];
+    }
+
+    /**
+     * Log failed validation details for debugging wizard payloads.
+     * This is temporary and should be removed once the issue is resolved.
+     *
+     * @param  \Illuminate\Contracts\Validation\Validator  $validator
+     * @return void
+     */
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        try {
+            \Log::debug('Wizard Currency validation failed', [
+                'path' => $this->path(),
+                'method' => $this->getMethod(),
+                'input' => $this->all(),
+                'errors' => $validator->errors()->toArray(),
+                'raw_input' => file_get_contents('php://input'),
+            ]);
+        } catch (\Throwable $e) {
+            // Ensure we don't hide the validation failure if logging fails
+            \Log::error('Failed to write validation debug log: ' . $e->getMessage());
+        }
+
+        parent::failedValidation($validator);
     }
 }

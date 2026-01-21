@@ -79,7 +79,11 @@
 
                                 <td class="w-full p-0 current-tab" v-if="current_tab == index">
                                     <div class="grid sm:grid-cols-12 gap-x-8 gap-y-6 py-3">
-                                        <base-input :label="translations.currencies.name" name="name" data-name="name"
+                                        <!-- Hidden inputs to ensure FormData captures all values (use v-model so DOM value is kept in sync) -->
+                                        <input type="hidden" name="name" v-model="model.name" />
+                                        <input type="hidden" name="rate" v-model="model.rate" />
+
+                                        <base-input :label="translations.currencies.name" data-name="name"
                                             form-classes="sm:col-span-4"
                                             v-model="model.name"
                                             :error="onFailErrorGet('name')"
@@ -95,9 +99,10 @@
                                                 >
                                                 </el-option>
                                             </el-select>
+                                            <input type="hidden" name="code" :value="model.select" />
                                         </base-input>
 
-                                        <base-input :label="translations.currencies.rate" name="rate" data-name="rate" :placeholder="translations.currencies.rate"
+                                        <base-input :label="translations.currencies.rate" data-name="rate" :placeholder="translations.currencies.rate"
                                             form-classes="sm:col-span-3"
                                             v-model="model.rate"
                                             :error="onFailErrorGet('rate')"
@@ -117,7 +122,7 @@
                                                 </label>
                                             </div>
 
-                                            <input type="hidden" name="default_currency" value="0" v-model="model.default_currency" />
+                                            <input type="hidden" name="default_currency" :value="model.default_currency" />
                                         </base-input>
 
                                         <div class="flex justify-end items-center sm:col-span-12">
@@ -150,8 +155,11 @@
 
                     <div class="flex flex-col items-center">
                         <div v-if="new_datas" class="grid sm:grid-cols-12 gap-x-8 gap-y-6 px-1 py-3.5 w-full border-b hover:bg-gray-100">
+                            <!-- Hidden inputs to ensure FormData captures all values -->
+<input type="hidden" name="name" v-model="model.name" />
+                                <input type="hidden" name="rate" v-model="model.rate" />
+
                             <base-input :label="translations.currencies.name" 
-                                name="name" 
                                 data-name="name" 
                                 :placeholder="translations.currencies.name"
                                 class="sm:col-span-4"
@@ -169,10 +177,10 @@
                                     >
                                     </el-option>
                                 </el-select>
+                                <input type="hidden" name="code" :value="model.select" />
                             </base-input>
 
                             <base-input :label="translations.currencies.rate"
-                                name="rate"
                                 data-name="rate"
                                 :placeholder="translations.currencies.rate"
                                 class="sm:col-span-3"
@@ -194,7 +202,7 @@
                                     </label>
                                 </div>
 
-                                <input type="hidden" name="default_currency" value="0" v-model="model.default_currency" />
+                                <input type="hidden" name="default_currency" :value="model.default_currency" />
                             </base-input>
 
                             <div class="flex items-center justify-end sm:col-span-12">
@@ -384,10 +392,20 @@
             onEditForm(item, event) {
                 event.preventDefault();
 
+                // Build explicit payload from current model to avoid FormData issues
+                const payload = {
+                    name: this.model.name,
+                    code: this.model.select,
+                    rate: this.model.rate,
+                    default_currency: this.model.default_currency,
+                    enabled: this.model.enabled,
+                    company_id: (typeof window !== 'undefined' && window.wizard_company) ? window.wizard_company.id : null,
+                };
+
                 this.onSubmitEvent(
                     "PATCH",
                     url + "/wizard/currencies/" + item.id,
-                    "",
+                    payload,
                     this.currencies,
                     item.id
                 );

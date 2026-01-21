@@ -1,0 +1,33 @@
+{
+  "name": "Akaunting Development",
+  "dockerComposeFile": ["../docker-compose.yml", "dev.compose.yml"],
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "runServices": ["dev", "app", "db"],
+  
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "Vue.volar"
+      ],
+      "settings": {
+        "php.validate.executablePath": "/usr/bin/php"
+      }
+    }
+  },
+  
+  "forwardPorts": [8080, 3306],
+  
+  // First time setup - install dependencies and build assets
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  
+  
+  "remoteUser": "root"
+}
+
+

@@ -51,6 +51,13 @@ abstract class Notification extends BaseNotification implements ShouldQueue
             ->subject($this->getSubject())
             ->view('components.email.body', ['body' => $this->getBody()]);
 
+        // Set reply-to header if configured
+        $reply_to_email = config('mail.reply_to.address');
+        $reply_to_name = config('mail.reply_to.name');
+        if (!empty($reply_to_email)) {
+            $message->replyTo($reply_to_email, $reply_to_name);
+        }
+
         if (!empty($this->custom_mail['cc'])) {
             $message->cc($this->custom_mail['cc']);
         }
@@ -95,11 +102,8 @@ abstract class Notification extends BaseNotification implements ShouldQueue
 
     public function getFooter()
     {
-        $url = 'https://akaunting.com/accounting-software?utm_source=email&utm_medium=footer&utm_campaign=plg&utm_content=' . $this->template->alias;
-
-        $get_started = '<a href="' . $url . '" style="color: #676ba2; text-decoration: none;">' . trans('footer.get_started') . '</a>';
-
-        return view('components.email.footer', compact('url', 'get_started'));
+        // Return empty footer - branding removed
+        return '';
     }
 
     public function getTagsPattern(): array

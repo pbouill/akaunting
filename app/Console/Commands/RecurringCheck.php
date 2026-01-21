@@ -127,7 +127,17 @@ class RecurringCheck extends Command
             $schedules = $this->getRemainingSchedules($template, $recur);
 
             // Check if all schedules created
+            // Only mark as complete if there's a finite limit (count or date)
+            // For "never ends" scenarios (limit_count = 0 and no limit_date), never mark as complete
             if ($schedules->count() == 0) {
+                $isNeverEnding = ($recur->limit_by !== 'date' && $recur->limit_count == 0) || 
+                                 ($recur->limit_by === 'count' && $recur->limit_count == 0);
+                
+                if ($isNeverEnding) {
+                    $this->info('Never-ending recurring, no schedules for today.');
+                    continue;
+                }
+                
                 $this->info('All schedules created.');
 
                 $recur->update(['status' => Recurring::COMPLETE_STATUS]);
@@ -163,28 +173,34 @@ class RecurringCheck extends Command
 
     protected function recur(Document|Transaction $template, Date $schedule_date): void
     {
-        DB::transaction(function () use ($template, $schedule_date) {
-            if (! $model = $this->getModel($template, $schedule_date)) {
-                return;
-            }
+        try {
+            DB::transaction(function () use ($template, $schedule_date) {
+                if (! $model = $this->getModel($template, $schedule_date)) {
+                    $this->error('Failed to create model for schedule date: ' . $schedule_date->format('Y-m-d'));
+                    return;
+                }
 
-            $this->info('Model created: ' . $model->id);
+                $this->info('Model created: ' . $model->id);
 
-            switch ($template::class) {
-                case Document::class:
-                    event(new DocumentCreated($model, request()));
+                switch ($template::class) {
+                    case Document::class:
+                        event(new DocumentCreated($model, request()));
 
-                    event(new DocumentRecurring($model));
+                        event(new DocumentRecurring($model));
 
-                    break;
-                case Transaction::class:
-                    event(new TransactionCreated($model));
+                        break;
+                    case Transaction::class:
+                        event(new TransactionCreated($model));
 
-                    event(new TransactionRecurring($model));
+                        event(new TransactionRecurring($model));
 
-                    break;
-            }
-        });
+                        break;
+                }
+            });
+        } catch (\Throwable $e) {
+            $this->error('Error creating recurring item: ' . $e->getMessage());
+            report($e);
+        }
     }
 
     protected function getModel(Document|Transaction $template, Date $schedule_date): Document|Transaction

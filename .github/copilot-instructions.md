@@ -32,6 +32,9 @@
 - **Change proposal & validation workflow**: For any troubleshooting or code changes, follow this process:
   1. **Propose** — Create a short TODO-style plan describing the steps, files to change, and tests/validation to run.
   2. **Confirm** — Wait for user approval before making changes. When confirming, the Copilot should ask whether the change should be implemented on a new branch (recommended naming: `dev-<short-description>`) or the current working branch. Copilot should also ask if impacted files should be committed to that branch after validation and acceptance.
+
+  **CRITICAL**: Copilot **must never** create commits or push changes without explicit user approval. No commits or pushes should be made during investigation or before the final validation step has completed successfully. Only after the user confirms the fix and the validation results are accepted should Copilot squash or create the final commit and push it to the selected branch.
+
   3. **Implement** — Apply the change in a focused, reviewable commit/patch on the selected branch.
   4. **Validate** — Run appropriate validations (unit tests, integration tests, devcontainer rebuild, watcher/healthcheck checks, and any manual verification steps) and capture results.
   5. **Report & Iterate** — Summarize validation results. If validation fails, propose a remediation plan and repeat the loop until resolved.

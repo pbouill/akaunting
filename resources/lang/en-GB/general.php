@@ -84,6 +84,7 @@ return [
     'welcome'               => 'Welcome',
     'banking'               => 'Banking',
     'general'               => 'General',
+    'sender'                => 'Sender',
     'no_records'            => 'No records.',
     'date'                  => 'Date',
     'amount'                => 'Amount',

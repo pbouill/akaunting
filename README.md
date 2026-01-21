@@ -38,6 +38,30 @@ php artisan install --db-name="akaunting" --db-username="root" --db-password="pa
 
 * Create sample data (optional): `php artisan sample-data:seed`
 
+## Docker Development (Recommended)
+
+The easiest way to develop is using VS Code Dev Containers:
+
+1. Install [Docker](https://docs.docker.com/get-docker/) and [VS Code](https://code.visualstudio.com/)
+2. Install the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+3. Open the project in VS Code
+4. Click **"Reopen in Container"** when prompted
+5. Access the application at `http://localhost:8080`
+
+**Default credentials**: `admin@akaunting.com` / `password`
+
+See [.devcontainer/README.md](.devcontainer/README.md) for detailed documentation.
+
+### Without VS Code
+
+```bash
+# Start the development environment
+docker compose -f docker-compose.yml -f .devcontainer/dev.compose.yml \
+  --env-file .devcontainer/.env up -d
+
+# Access at http://localhost:8080
+```
+
 ## Contributing
 
 Please, be very clear on your commit messages and Pull Requests, empty Pull Request messages may be rejected without reason.

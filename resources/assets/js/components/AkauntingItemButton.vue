@@ -414,7 +414,7 @@ export default {
                 headers: {
                     'X-CSRF-TOKEN': window.Laravel.csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'multipart/form-data'
+                    /* Let the browser set Content-Type for FormData */
                 }
             })
             .then(response => {

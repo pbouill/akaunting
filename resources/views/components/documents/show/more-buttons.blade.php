@@ -40,6 +40,12 @@
             <x-dropdown.link href="{{ route($pdfRoute, $document->id) }}" id="show-more-actions-pdf-{{ $document->type }}">
                 {{ trans('general.download_pdf') }}
             </x-dropdown.link>
+
+            @if ($document->attachment && $document->attachment->count() > 0)
+                <x-dropdown.link href="{{ route($pdfRoute . '-with-attachments', $document->id) }}" id="show-more-actions-pdf-attachments-{{ $document->type }}">
+                    {{ trans('documents.download_pdf_with_attachments') }}
+                </x-dropdown.link>
+            @endif
         @endif
 
         @stack('button_pdf_end')
@@ -96,15 +102,37 @@
 
         @stack('button_customize_end')
 
+        @stack('convert_to_recurring_button_start')
+
+        @if (! $hideConvertToRecurring && ! $document->recurring)
+            @can($permissionCreate)
+                <x-dropdown.link href="{{ route($convertToRecurringRoute, $document->id) }}" id="show-more-actions-convert-to-recurring-{{ $document->type }}">
+                    {{ trans('bills.convert_to_recurring') }}
+                </x-dropdown.link>
+            @endcan
+        @endif
+
+        @stack('convert_to_recurring_button_end')
+
         @stack('end_button_start')
 
-        @if (! $hideEnd && $document->recurring && $document->recurring->status != 'ended')
+        @if (! $hideEnd && $document->recurring && $document->recurring->status != 'ended' && $document->recurring->status != 'completed')
             <x-dropdown.link href="{{ route($endRoute, $document->id) }}" id="show-more-actions-end-{{ $document->type }}">
                 {{ trans('recurring.end') }}
             </x-dropdown.link>
         @endif
 
         @stack('end_button_end')
+
+        @stack('reactivate_button_start')
+
+        @if (! $hideReactivate && $document->recurring && in_array($document->recurring->status, ['ended', 'completed']))
+            <x-dropdown.link href="{{ route($reactivateRoute, $document->id) }}" id="show-more-actions-reactivate-{{ $document->type }}">
+                {{ trans('recurring.reactivate') }}
+            </x-dropdown.link>
+        @endif
+
+        @stack('reactivate_button_end')
 
         @stack('button_cancelled_start')
 

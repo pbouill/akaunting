@@ -116,6 +116,26 @@ class CurrenciesTest extends FeatureTestCase
         ]);
     }
 
+    public function testItRejectsEmptyPatchPayload()
+    {
+        $request = $this->getRequest();
+
+        // Create a currency
+        $currency = $this->dispatch(new CreateCurrency($request));
+
+        // Send a PATCH with only company_id (wizard style)
+        $payload = [
+            'company_id' => $currency->company_id ?? 0,
+        ];
+
+        $this->loginAs()
+            ->patch(route('wizard.currencies.update', $currency->id), $payload)
+            ->assertStatus(400)
+            ->assertJson([
+                'success' => false,
+            ]);
+    }
+
     public function getRequest()
     {
         return Currency::factory()->enabled()->raw();

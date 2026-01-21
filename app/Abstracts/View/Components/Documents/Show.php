@@ -129,6 +129,18 @@ abstract class Show extends Component
     public $endRoute;
 
     /** @var bool */
+    public $hideReactivate;
+
+    /** @var string */
+    public $reactivateRoute;
+
+    /** @var bool */
+    public $hideConvertToRecurring;
+
+    /** @var string */
+    public $convertToRecurringRoute;
+
+    /** @var bool */
     public $hideDelete;
 
     /** @var bool */
@@ -333,6 +345,8 @@ abstract class Show extends Component
         bool $hideShare = false, string $shareRoute = '', string $signedUrl = '', bool $hideEmail = false, string $emailRoute = '', string $textEmail = '', bool $hidePdf = false, string $pdfRoute = '',
         bool $hideCancel = false, string $cancelledRoute = '', string $restoreRoute = '', bool $hideCustomize = false, string $permissionCustomize = '', string $customizeRoute = '',
         bool $hideEnd = false, string $endRoute = '',
+        bool $hideReactivate = false, string $reactivateRoute = '',
+        bool $hideConvertToRecurring = false, string $convertToRecurringRoute = '',
         bool $hideDelete = false, bool $checkReconciled = true, string $deleteRoute = '', string $textDeleteModal = '',
         bool $hideDivider1 = false, bool $hideDivider2 = false, bool $hideDivider3 = false, bool $hideDivider4 = false,
         string $accordionActive = '',
@@ -403,6 +417,12 @@ abstract class Show extends Component
 
         $this->hideEnd = $hideEnd;
         $this->endRoute = $this->getEndRoute($type, $endRoute);
+
+        $this->hideReactivate = $hideReactivate;
+        $this->reactivateRoute = $this->getReactivateRoute($type, $reactivateRoute);
+
+        $this->hideConvertToRecurring = $hideConvertToRecurring;
+        $this->convertToRecurringRoute = $this->getConvertToRecurringRoute($type, $convertToRecurringRoute);
 
         $this->hideDelete = $hideDelete;
         $this->checkReconciled = $checkReconciled;
@@ -738,6 +758,47 @@ abstract class Show extends Component
         }
 
         return 'recurring-invoices.end';
+    }
+
+    protected function getReactivateRoute($type, $reactivateRoute)
+    {
+        if (!empty($reactivateRoute)) {
+            return $reactivateRoute;
+        }
+
+        //example route parameter.
+        $parameter = 1;
+
+        $route = $this->getRouteFromConfig($type, 'reactivate', $parameter);
+
+        if (!empty($route)) {
+            return $route;
+        }
+
+        return 'recurring-invoices.reactivate';
+    }
+
+    protected function getConvertToRecurringRoute($type, $convertToRecurringRoute)
+    {
+        if (!empty($convertToRecurringRoute)) {
+            return $convertToRecurringRoute;
+        }
+
+        //example route parameter.
+        $parameter = 1;
+
+        $route = $this->getRouteFromConfig($type, 'convert_to_recurring', $parameter);
+
+        if (!empty($route)) {
+            return $route;
+        }
+
+        // Default routes for bills and invoices
+        if ($type === 'bill') {
+            return 'bills.convert-to-recurring';
+        }
+
+        return 'invoices.convert-to-recurring';
     }
 
     protected function getAccordionActive($type, $accordionActive)

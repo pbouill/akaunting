@@ -1,0 +1,53 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Docker files (except what we need)
+docker-compose*.yml
+Dockerfile*
+
+# Development files
+.env
+.env.*
+!.env.example
+*.log
+*.cache
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Node modules (if any)
+node_modules
+
+# Testing
+tests
+phpunit.xml
+.phpunit.result.cache
+
+# Documentation
+*.md
+!README.md
+LICENSE*
+
+# Build artifacts
+vendor
+bootstrap/cache/*
+
+# Storage (will be mounted)
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+
+# Secrets
+secrets/
+
+# Temp files
+*.tmp
+*.temp
+

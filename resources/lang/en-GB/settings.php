@@ -129,7 +129,7 @@ return [
 
     'email' => [
         'description'                   => 'Change the sending protocol',
-        'search_keywords'               => 'email, send, protocol, smtp, host, password',
+        'search_keywords'               => 'email, send, protocol, smtp, host, password, from, reply',
         'protocol'                      => 'Protocol',
         'php'                           => 'PHP Mail',
         'smtp' => [
@@ -146,9 +146,14 @@ return [
         'log'                           => 'Log Emails',
         'email_service'                 => 'Email Service',
         'email_templates'               => 'Email Templates',
+        'from_name'                     => 'From Name',
+        'from_email'                    => 'From Email',
+        'reply_to_name'                 => 'Reply-To Name',
+        'reply_to_email'                => 'Reply-To Email',
 
         'form_description' => [
             'general'                   => 'Send regular emails to your team and contacts. You can set the protocol and SMTP settings.',
+            'sender'                    => 'Configure sender and reply-to addresses. If left empty, company name and email will be used as defaults.',
         ],
 
         'templates' => [
@@ -189,6 +194,70 @@ return [
             'bill'                      => 'Enable or disable, and set reminders for your bills before they are overdue.',
             'cron'                      => 'Copy the cron command that your server should run. Set the time to trigger the event.',
         ]
+    ],
+
+    'scheduled_tasks' => [
+        'title'                         => 'Scheduled Tasks',
+        'description'                   => 'View all scheduled tasks and their next run times',
+        'search_keywords'               => 'scheduled, tasks, cron, command, next run',
+        'command'                       => 'Command',
+        'schedule'                      => 'Schedule',
+        'next_run'                      => 'Next Run',
+        'timezone'                      => 'Timezone',
+        'options'                       => 'Options',
+        'background'                    => 'Background',
+        'no_overlap'                    => 'No Overlap',
+    ],
+
+    'logs' => [
+        'title'                         => 'System Logs',
+        'description'                   => 'View and manage system log files',
+        'search_keywords'               => 'logs, error, debug, system, troubleshoot',
+        'file'                          => 'Log File',
+        'level'                         => 'Level',
+        'datetime'                      => 'Date/Time',
+        'message'                       => 'Message',
+        'clear'                         => 'Clear Log',
+        'cleared'                       => 'Log file has been cleared.',
+        'confirm_clear'                 => 'Are you sure you want to clear this log file?',
+        'no_entries'                    => 'No log entries found.',
+    ],
+
+    'backup' => [
+        'title'                         => 'Database Backup',
+        'description'                   => 'Backup and restore your company database',
+        'search_keywords'               => 'backup, restore, database, export, download',
+        'create'                        => 'Create Backup',
+        'type'                          => 'Type',
+        'size'                          => 'Size',
+        'empty'                         => 'No backups found',
+        'empty_description'             => 'Create a backup of your company data.',
+        'types' => [
+            'full'                      => 'Full Backup',
+            'database'                  => 'Database Only',
+            'files'                     => 'Files Only',
+            'unknown'                   => 'Unknown',
+        ],
+        'messages' => [
+            'created'                   => 'Backup created successfully!',
+            'deleted'                   => 'Backup deleted successfully!',
+            'not_found'                 => 'Backup file not found.',
+            'error'                     => 'Error creating backup. Please try again.',
+            'uploaded'                  => 'Backup uploaded to cloud storage successfully!',
+            'upload_error'              => 'Error uploading backup to cloud storage. Please check your configuration.',
+        ],
+        'scheduled' => [
+            'title'                     => 'Scheduled Backups',
+            'description'               => 'Configure automatic backups for your company data.',
+            'frequency'                 => 'Backup Frequency',
+            'time'                      => 'Backup Time',
+            'retention'                 => 'Retention (days)',
+        ],
+        'cloud' => [
+            'enabled'                   => 'Enable Cloud Upload',
+            'disk'                      => 'Cloud Storage Provider',
+            'upload'                    => 'Upload to Cloud',
+        ],
     ],
 
     'categories' => [

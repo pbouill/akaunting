@@ -89,6 +89,26 @@ class Currencies extends Controller
      */
     public function update(Currency $currency, Request $request)
     {
+        // Temporary debug logging to capture wizard payloads that cause 422
+        \Log::debug('Wizard currency update called', [
+            'id' => $currency->id,
+            'path' => $request->path(),
+            'method' => $request->method(),
+            'input_keys' => array_keys($request->all()),
+            'input' => $request->all(),
+        ]);
+
+        // Detect empty payloads (excluding company_id) and reject with 400
+        $payload = $request->except('company_id', '_token', '_method');
+        if (empty($payload)) {
+            \Log::warning('Wizard currency update received empty payload', [
+                'id' => $currency->id,
+                'input' => $request->all(),
+            ]);
+
+            return response()->json(['success' => false, 'message' => 'No update fields provided.'], 400);
+        }
+
         $response = $this->ajaxDispatch(new UpdateCurrency($currency, $request));
 
         $currency->default = default_currency() == $currency->code;

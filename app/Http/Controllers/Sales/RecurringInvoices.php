@@ -227,4 +227,36 @@ class RecurringInvoices extends Controller
 
         return redirect()->route('recurring-invoices.index');
     }
+
+    /**
+     * Reactivate (enable) recurring template.
+     *
+     * @return Response
+     */
+    public function reactivate(Document $recurring_invoice)
+    {
+        $response = $this->ajaxDispatch(new UpdateDocument($recurring_invoice, [
+            'recurring_frequency' => $recurring_invoice->recurring->frequency,
+            'recurring_interval' => $recurring_invoice->recurring->interval,
+            'recurring_started_at' => $recurring_invoice->recurring->started_at,
+            'recurring_limit' => $recurring_invoice->recurring->limit_by,
+            'recurring_limit_count' => $recurring_invoice->recurring->limit_count,
+            'recurring_limit_date' => $recurring_invoice->recurring->limit_date,
+            'created_from' => $recurring_invoice->created_from,
+            'created_by' => $recurring_invoice->created_by,
+            'recurring_status' => Recurring::ACTIVE_STATUS,
+        ]));
+
+        if ($response['success']) {
+            $message = trans('messages.success.enabled', ['type' => trans_choice('general.recurring_invoices', 1)]);
+
+            flash($message)->success();
+        } else {
+            $message = $response['message'];
+
+            flash($message)->error()->important();
+        }
+
+        return redirect()->route('recurring-invoices.index');
+    }
 }

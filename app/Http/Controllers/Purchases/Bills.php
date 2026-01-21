@@ -313,6 +313,107 @@ class Bills extends Controller
         return $pdf->download($file_name);
     }
 
+    /**
+     * Download the PDF file of bill with all attachments.
+     *
+     * @param  Document $bill
+     *
+     * @return Response
+     */
+    public function pdfBillWithAttachments(Document $bill)
+    {
+        $bill = $this->prepareBill($bill);
+
+        $job = new \App\Jobs\Document\ExportDocumentWithAttachments($bill);
+        $pdfPath = $job->handle();
+
+        $fileName = $this->getDocumentFileName($bill, '-with-attachments');
+
+        return response()->download($pdfPath, $fileName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Show the form for converting a bill to recurring.
+     *
+     * @param Document $bill
+     * @return Response
+     */
+    public function convertToRecurring(Document $bill)
+    {
+        // Clone the bill as a recurring template
+        $bill->load(['items', 'totals', 'contact', 'category']);
+        
+        return view('purchases.bills.convert-to-recurring', compact('bill'));
+    }
+
+    /**
+     * Store the recurring bill created from a one-off bill.
+     *
+     * @param Document $bill
+     * @param Request $request
+     * @return Response
+     */
+    public function storeRecurring(Document $bill, Request $request)
+    {
+        // Load the original bill's data
+        $bill->load(['items', 'totals', 'contact', 'category']);
+        
+        // Prepare the data for the recurring bill template
+        $data = $bill->toArray();
+        $data['type'] = Document::BILL_RECURRING_TYPE;
+        $data['issued_at'] = $request->get('recurring_started_at');
+        
+        // Remove ID to create a new document
+        unset($data['id']);
+        unset($data['created_at']);
+        unset($data['updated_at']);
+        unset($data['document_number']);
+        
+        // Add recurring settings
+        $data['recurring_frequency'] = $request->get('recurring_frequency');
+        $data['recurring_custom_frequency'] = $request->get('recurring_custom_frequency');
+        $data['recurring_interval'] = $request->get('recurring_interval', 1);
+        $data['recurring_started_at'] = $request->get('recurring_started_at');
+        $data['recurring_limit'] = $request->get('recurring_limit', 'count');
+        $data['recurring_limit_count'] = $request->get('recurring_limit_count', 0);
+        $data['recurring_limit_date'] = $request->get('recurring_limit_date');
+        $data['recurring_send_email'] = $request->get('recurring_send_email', 0);
+
+        // Prepare items
+        $items = [];
+        foreach ($bill->items as $item) {
+            $items[] = [
+                'item_id' => $item->item_id,
+                'name' => $item->name,
+                'description' => $item->description,
+                'quantity' => $item->quantity,
+                'price' => $item->price,
+                'tax_ids' => $item->taxes->pluck('tax_id')->toArray(),
+                'discount' => $item->discount_rate,
+                'discount_type' => $item->discount_type,
+            ];
+        }
+        $data['items'] = $items;
+
+        $response = $this->ajaxDispatch(new CreateDocument(request()->merge($data)));
+
+        if ($response['success']) {
+            $response['redirect'] = route('recurring-bills.show', $response['data']->id);
+
+            $message = trans('messages.success.created', ['type' => trans_choice('general.recurring_bills', 1)]);
+
+            flash($message)->success();
+        } else {
+            $response['redirect'] = route('bills.show', $bill->id);
+
+            $message = $response['message'];
+
+            flash($message)->error()->important();
+        }
+
+        return response()->json($response);
+    }
+
     protected function prepareBill(Document $bill)
     {
         $paid = 0;
