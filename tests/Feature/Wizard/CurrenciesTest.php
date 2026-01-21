@@ -58,6 +58,41 @@ class CurrenciesTest extends FeatureTestCase
         ]);
     }
 
+    public function testPatchWithoutCompanyIdFailsAndWithCompanyIdSucceeds()
+    {
+        $request = $this->getRequest();
+
+        $currency = $this->dispatch(new CreateCurrency($request));
+
+        // Attempt update without company_id (wizard scenario)
+        $request['name'] = 'Attempt Update Without Company';
+        $requestWithoutCompany = $request;
+        unset($requestWithoutCompany['company_id']);
+
+        $this->loginAs()
+            ->patch(route('wizard.currencies.update', $currency->id), $requestWithoutCompany)
+            ->assertStatus(422);
+
+        // Now include company_id and expect success
+        $requestWithCompany = $request;
+        $requestWithCompany['company_id'] = $currency->company_id ?? 0;
+        $requestWithCompany['name'] = 'Update With Company';
+
+        $message = trans('messages.success.updated', ['type' => $requestWithCompany['name']]);
+
+        $this->loginAs()
+            ->patch(route('wizard.currencies.update', $currency->id), $requestWithCompany)
+            ->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => $message,
+            ]);
+
+        $this->assertDatabaseHas('currencies', [
+            'code' => $request['code'],
+        ]);
+    }
+
     public function testItShouldDeleteCurrency()
     {
         $request = $this->getRequest();

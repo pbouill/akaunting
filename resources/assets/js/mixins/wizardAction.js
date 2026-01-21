@@ -27,6 +27,7 @@ export default {
                 this.model.name = '';
                 this.model.rate = '';
                 this.model.select = '';
+                // normalize default fields so both references are consistent
                 this.model.default = 0;
                 this.model.default_currency = 0;
                 this.model.enabled = 1;
@@ -120,6 +121,11 @@ export default {
                 Object.assign(data, {
                     ['type']: 'normal',
                 });
+            }
+
+            // Ensure company context is included when available (wizard sets `wizard_company` in blade)
+            if (typeof window !== 'undefined' && window.wizard_company && window.wizard_company.id) {
+                data.company_id = window.wizard_company.id;
             }
 
             if (data.default_currency == 1) {
