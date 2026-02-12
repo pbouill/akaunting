@@ -69,10 +69,17 @@ class CreateCompany extends Job implements HasOwner, HasSource, ShouldCreate
             app()->setLocale($this->request->get('locale'));
         }
 
-        // Company seeds
-        Artisan::call('company:seed', [
-            'company' => $this->model->id
-        ]);
+        // Company seeds - support skipping accounts for wizard flow
+        if ($this->request->get('skip_accounts')) {
+            Artisan::call('company:seed', [
+                'company' => $this->model->id,
+                '--class' => 'Database\\Seeds\\CompanyWithoutAccounts'
+            ]);
+        } else {
+            Artisan::call('company:seed', [
+                'company' => $this->model->id
+            ]);
+        }
 
         if (!$user = user()) {
             return;
@@ -158,7 +165,9 @@ class CreateCompany extends Job implements HasOwner, HasSource, ShouldCreate
 
         $account = Account::where('company_id', $this->model->id)->first();
 
-        $account->currency_code = $currency_code;
-        $account->save();
+        if ($account) {
+            $account->currency_code = $currency_code;
+            $account->save();
+        }
     }
 }

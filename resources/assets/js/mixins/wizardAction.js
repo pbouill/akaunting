@@ -65,7 +65,7 @@ export default {
         },
 
         onSuccessMessage(response) {
-            let type = response.data.success ? 'success' : 'error';
+            let type = response.data.success ? 'success' : 'danger';
             let timeout = 1000;
 
             if (response.data.important) {
@@ -109,6 +109,15 @@ export default {
         onSubmitEvent(form_method, form_url, plus_data, form_list, form_id) {
             // Prevent duplicate submissions
             if (this.button_loading) {
+                this.$notify({
+                    verticalAlign: 'bottom',
+                    horizontalAlign: 'left',
+                    message: 'A request is already in progress. Please wait.',
+                    timeout: 2000,
+                    icon: "error_outline",
+                    type: 'danger',
+                });
+
                 return;
             }
 
@@ -223,6 +232,11 @@ export default {
                         }
     
                         if (form_method == 'PATCH') {
+                            // Debug: inspect server response for default currency
+                            if (typeof console !== 'undefined' && console.debug) {
+                                console.debug('Wizard submit response', response);
+                            }
+
                             form_list.forEach(item => {
                                 if (data.default_currency == 1) {
                                     item.default = 0;
@@ -281,7 +295,7 @@ export default {
                     message: error.response.data.message,
                     timeout: 5000,
                     icon: "error_outline",
-                    type: 'error',
+                    type: 'danger',
                 });
             } else {
                 this.$notify({

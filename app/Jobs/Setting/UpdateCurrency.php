@@ -26,8 +26,29 @@ class UpdateCurrency extends Job implements ShouldUpdate
 
             // Update default currency setting
             if ($this->request->get('default_currency')) {
-                setting()->set('default.currency', $this->request->get('code'));
+                $prev = setting('default.currency');
+                $new = $this->request->get('code');
+
+                \Log::debug('Setting default.currency updated from job', [
+                    'company_id' => $this->request->get('company_id', 0),
+                    'was' => $prev,
+                    'now' => $new,
+                ]);
+
+                // Ensure settings are stored for the request's company context (wizard sends company_id)
+                $company_id = $this->request->get('company_id', 0);
+
+                setting()->setExtraColumns(['company_id' => $company_id]);
+                setting()->set('default.currency', $new);
                 setting()->save();
+
+                // If there are no accounts for this company, create default accounts for the chosen currency
+                if (!\App\Models\Banking\Account::where('company_id', $company_id)->exists()) {
+                    $this->dispatch(new \App\Jobs\Banking\CreateDefaultAccountsForCompany([
+                        'company_id' => $company_id,
+                        'currency_code' => $new,
+                    ]));
+                }
             }
         });
 

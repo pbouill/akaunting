@@ -40,8 +40,16 @@ const NotificationStore = {
 
         notification = Object.assign({}, this.settings, notification);
 
+        // Sanitize notification type to prevent invalid prop warnings
+        const allowed = ['default','info','primary','danger','warning','success'];
+        if (!allowed.includes(notification.type)) {
+            console.warn('Notification: invalid type "' + notification.type + '", normalizing to "info"');
+            notification.type = 'info';
+        }
+
         this.state.push(notification);
     },
+
 
     notify(notification) {
         if (Array.isArray(notification)) {

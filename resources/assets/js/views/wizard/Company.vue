@@ -337,11 +337,11 @@
                     }
                 };
 
-                const formData = new FormData(this.$refs["form"]);
+                const originalFormData = new FormData(this.$refs["form"]);
 
                 let data_name = {};
 
-                for (let [key, val] of formData.entries()) {
+                for (let [key, val] of originalFormData.entries()) {
                     Object.assign(data_name, {
                         [key]: val,
                     });
@@ -362,14 +362,16 @@
                     ["_method"]: "POST",
                 });
 
-                formData.appendRecursive(data_name);
+                // Build a fresh FormData payload to avoid duplicating form fields
+                const payload = new FormData();
+                payload.appendRecursive(data_name);
 
                 this.company.financial_start = data_name.financial_start;
 
                 window.axios({
                     method: "POST",
                     url: url + "/wizard/companies",
-                    data: formData,
+                    data: payload,
                     headers: {
                         "X-CSRF-TOKEN": window.Laravel.csrfToken,
                         "X-Requested-With": "XMLHttpRequest",

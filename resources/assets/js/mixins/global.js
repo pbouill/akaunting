@@ -268,11 +268,20 @@ export default {
             }
 
             flash_notification.forEach(notify => {
-                let type = notify.level;
                 let timeout = 5000;
 
                 if (notify.important) {
                     timeout = 0;
+                }
+
+                // Normalize legacy levels (e.g., 'error') to component types (e.g., 'danger')
+                let type = notify.level;
+                if (type === 'error') {
+                    type = 'danger';
+                }
+
+                if (!type) {
+                    type = 'info';
                 }
 
                 this.$notify({

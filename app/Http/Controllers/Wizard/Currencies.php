@@ -111,7 +111,15 @@ class Currencies extends Controller
 
         $response = $this->ajaxDispatch(new UpdateCurrency($currency, $request));
 
+        // Ensure the returned data reflects current default state
         $currency->default = default_currency() == $currency->code;
+
+        // Ensure response contains up-to-date model data
+        if (isset($response['data'])) {
+            $response['data'] = $currency->toArray();
+        } else {
+            $response['data'] = $currency->toArray();
+        }
 
         if ($response['success']) {
             $message = trans('messages.success.updated', ['type' => $currency->name]);

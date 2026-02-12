@@ -48,7 +48,20 @@ class Companies extends Controller
         // Company
         $company = Company::find(company_id());
 
-        $fields = $request->all();
+        // Guard against malformed input (e.g., duplicated form fields creating arrays)
+        try {
+            $fields = $request->all();
+        } catch (\Symfony\Component\HttpFoundation\Exception\BadRequestException $e) {
+            \Log::warning('Wizard company update received invalid input', [
+                'message' => $e->getMessage(),
+                'raw_input' => file_get_contents('php://input'),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid input received. Please refresh the page and try again.',
+            ], 400);
+        }
 
         $skip_keys = ['company_id', '_method', '_token', '_prefix'];
         $file_keys = ['company.logo'];

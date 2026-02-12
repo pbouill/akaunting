@@ -24,10 +24,14 @@ class Currency extends FormRequest
         // Get company id (wizard may not include it; default to 0)
         $company_id = (int) $this->request->get('company_id', 0);
 
+        // For PATCH/PUT allow partial updates using "sometimes" so controller can handle empty payloads gracefully
+        $method = $this->getMethod();
+        $requiredMode = in_array($method, ['PATCH', 'PUT']) ? 'sometimes|required' : 'required';
+
         return [
-            'name' => 'required|string',
-            'code' => 'required|string|currency_code|unique:currencies,NULL,' . ($id ?? 'null') . ',id,company_id,' . $company_id . ',deleted_at,NULL',
-            'rate' => 'required|gt:0',
+            'name' => $requiredMode . '|string',
+            'code' => $requiredMode . '|string|currency_code|unique:currencies,NULL,' . ($id ?? 'null') . ',id,company_id,' . $company_id . ',deleted_at,NULL',
+            'rate' => $requiredMode . '|gt:0',
             'enabled' => 'integer|boolean',
             'default_currency' => 'nullable|boolean',
             'decimal_mark' => 'nullable|string|different:thousands_separator|regex:/^[A-Za-z.,_\s-]+$/',

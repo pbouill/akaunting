@@ -26,6 +26,8 @@ class CreateCurrency extends Job implements HasOwner, HasSource, ShouldCreate
 
             // Update default currency setting
             if ($this->request->get('default_currency')) {
+                // Ensure settings are stored for the request's company context (wizard sends company_id)
+                setting()->setExtraColumns(['company_id' => $this->request->get('company_id', 0)]);
                 setting()->set('default.currency', $this->request->get('code'));
                 setting()->save();
             }
